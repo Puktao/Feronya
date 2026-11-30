@@ -23,7 +23,11 @@ const search=document.getElementById('bkSearch');
 const css=`
 .bq-form{display:flex;flex-direction:column;min-height:0;flex:1}
 .bq-form[hidden],.bq-done[hidden]{display:none}
-.bq-body{padding:16px 24px 8px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#bkPanel.bk-panel{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+#bkPanel .bk-head{flex:none}
+.bq-body{padding:16px 24px 8px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#A9B4AD transparent;display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-height:0}
+.bq-form .cf-foot{flex:none;background:#F5F2EA;box-shadow:0 -6px 14px rgba(35,55,46,.06)}
+@media(max-height:640px){#bkPanel .bk-head{padding:12px 20px}.bq-body{gap:9px;padding-top:12px}.bq-form .cf-foot{padding:10px 24px 12px}.bq-form .cf-send{padding:13px}.bq-form .cf-field input,.bq-form .cf-field select{padding:9px 12px}}
 .bq-dates{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ECEFE8;border-radius:8px;padding:12px 14px}
 .bq-dates dl{margin:0;display:grid;grid-template-columns:auto auto;column-gap:22px;row-gap:2px}
 .bq-dates dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5F6B62;grid-row:1}
@@ -42,7 +46,7 @@ const css=`
 .bq-done .bq-done-t{margin:0 0 10px;font-size:28px;letter-spacing:.06em;text-transform:uppercase;color:#23372E}
 .bq-done a{text-decoration:underline}
 .bq-change:focus-visible{outline:3px solid #7A5C2E;outline-offset:2px}
-@media(max-width:600px){.bq-body{padding:14px 16px 6px}.bq-form .cf-foot{padding:12px 16px 18px}.bq-three{gap:8px}.bq-dates dl{column-gap:16px}}
+@media(max-width:600px){#bkPanel.bk-panel{max-height:92vh;max-height:92dvh}.bq-body{padding:14px 16px 6px}.bq-form .cf-foot{padding:12px 16px 18px}.bq-three{gap:8px}.bq-dates dl{column-gap:16px}}
 @media(max-width:360px){.bq-form .cf-two{grid-template-columns:1fr}.bq-ages{grid-template-columns:repeat(2,1fr)}}
 `;
 const st=document.createElement('style');st.id='booking-request-css';st.textContent=css;document.head.appendChild(st);
@@ -111,6 +115,10 @@ function show(ci,co){
   setTimeout(()=>f.roomType.focus(),60);
 }
 $('bqChange').addEventListener('click',()=>{view('cal');setTimeout(()=>{const b=search&&!search.disabled?search:$('bkClose');b&&b.focus()},30)});
+// Wheel over the dark backdrop or the panel header scrolls the form instead of doing nothing.
+const fbody=form.querySelector('.bq-body'),backdrop=document.getElementById('bkBackdrop');
+const fwd=e=>{if(form.hidden||fbody.contains(e.target))return;e.preventDefault();fbody.scrollTop+=e.deltaMode===1?e.deltaY*16:e.deltaY};
+[backdrop,panel.querySelector('.bk-head'),form.querySelector('.cf-foot')].forEach(el=>el&&el.addEventListener('wheel',fwd,{passive:false}));
 // Back to the calendar whenever the panel is closed.
 new MutationObserver(()=>{if(panel.hidden)view('cal')}).observe(panel,{attributes:true,attributeFilter:['hidden']});
 
