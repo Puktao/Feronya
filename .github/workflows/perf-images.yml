@@ -19,8 +19,9 @@ jobs:
           : > perf/images.txt
           for f in FERONYA1109 FERONYA4508 bar-1 bar-2 odalar-1 odalar-2 odalar-3 odalar-4 odalar-5 odalar-6 restaurant-1 restaurant-2 restaurant-3 slider-1 slider-3 slider-5; do
             if curl -sSfL -A "Mozilla/5.0" -o orig/$f.jpg https://www.feronya.com/file/$f.jpg; then
-              cwebp -quiet -q 82 -m 6 -metadata none orig/$f.jpg -o assets/img/$f.webp
-              echo "$f $(identify -format '%wx%h' orig/$f.jpg) jpg=$(stat -c%s orig/$f.jpg) webp=$(stat -c%s assets/img/$f.webp)" >> perf/images.txt
+              if cwebp -quiet -q 82 -m 6 -metadata none orig/$f.jpg -o assets/img/$f.webp; then
+                echo "$f $(identify -format '%wx%h' orig/$f.jpg) jpg=$(stat -c%s orig/$f.jpg) webp=$(stat -c%s assets/img/$f.webp)" >> perf/images.txt
+              else echo "$f NOTIMAGE $(file -b orig/$f.jpg | cut -c1-60) $(stat -c%s orig/$f.jpg)" >> perf/images.txt; fi
             else echo "$f MISSING" >> perf/images.txt; fi
           done
       - name: Commit
