@@ -447,7 +447,7 @@ function open(e){if(e){e.preventDefault();last=e.currentTarget}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{panel.classList.add('show');back.classList.add('show')}));
   setTimeout(()=>form.name.focus(),80)}
 function close(){if(panel.hidden)return;panel.classList.remove('show');back.classList.remove('show');document.body.classList.remove('menu-open');setTimeout(()=>{panel.hidden=true;back.hidden=true},450);last&&last.focus()}
-document.querySelectorAll('a[href^="mailto:'+HOTEL_EMAIL+'"]:not([data-direct])').forEach(a=>a.addEventListener('click',open));
+document.querySelectorAll('.menu-social a[href^="mailto:'+HOTEL_EMAIL+'"]').forEach(a=>a.addEventListener('click',open));
 document.getElementById('cfClose').addEventListener('click',close);back.addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(panel.hidden)return;if(e.key==='Escape'){e.stopPropagation();close()}
   if(e.key==='Tab'){const f=[...panel.querySelectorAll('button,input:not([type=radio]),input[type=radio]:checked,select,textarea')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
