@@ -245,7 +245,7 @@ function pick(d){
 }
 prev.addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()});
 next.addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()});
-search.addEventListener('click',()=>{window.open(BOOKING_URL,'_blank','noopener')});
+search.addEventListener('click',()=>{if(window.FeronyaBooking)window.FeronyaBooking.show(checkIn,checkOut);else window.open(BOOKING_URL,'_blank','noopener')});
 function open(e){
   if(e){e.preventDefault();lastTrigger=e.currentTarget}
   const m=document.getElementById('menuPanel');if(m&&!m.hidden)document.getElementById('menu').click();
@@ -260,7 +260,7 @@ function close(){
 document.querySelectorAll('a[href="'+BOOKING_URL+'"]').forEach(a=>a.addEventListener('click',open));
 document.getElementById('bkClose').addEventListener('click',close);back.addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.stopPropagation();close()}
-  if(e.key==='Tab'&&!panel.hidden){const f=[...panel.querySelectorAll('button:not(:disabled)')];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+  if(e.key==='Tab'&&!panel.hidden){const f=[...panel.querySelectorAll('a[href],button,input,select,textarea')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 })();
 </script>
 
@@ -367,4 +367,5 @@ form.addEventListener('submit',async e=>{e.preventDefault();err.hidden=true;
   form.hidden=true;done.hidden=false;f.reset()});
 })();
 </script>
+<script src="assets/booking-request.js" defer></script>
 </body></html>
