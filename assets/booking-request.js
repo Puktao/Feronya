@@ -123,7 +123,13 @@ const fbody=form.querySelector('.bq-body'),backdrop=document.getElementById('bkB
 const fwd=e=>{if(form.hidden||fbody.contains(e.target))return;e.preventDefault();fbody.scrollTop+=e.deltaMode===1?e.deltaY*16:e.deltaY};
 [backdrop,panel.querySelector('.bk-head'),form.querySelector('.cf-foot')].forEach(el=>el&&el.addEventListener('wheel',fwd,{passive:false}));
 // Back to the calendar whenever the panel is closed.
-new MutationObserver(()=>{if(panel.hidden)view('cal')}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+// Anything not sent is discarded: closing the panel, leaving the page or coming back
+// via the browser's Back button (bfcache) clears the form; the page's own close() clears the dates.
+function resetForm(){f.reset();renderAges();err.hidden=true;f.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));dIn=dOut=null;view('cal')}
+new MutationObserver(()=>{if(panel.hidden)resetForm()}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+function leave(){resetForm();if(!panel.hidden)$('bkClose').click()}
+window.addEventListener('pagehide',leave);
+window.addEventListener('pageshow',e=>{if(e.persisted)leave()});
 
 function fail(msg,el){err.textContent=msg;err.hidden=false;
   if(el){el.classList.add('bad');el.focus();const off=()=>el.classList.remove('bad');el.addEventListener('input',off,{once:true});el.addEventListener('change',off,{once:true})}

@@ -256,6 +256,7 @@ function open(e){
 }
 function close(){
   if(panel.hidden)return;panel.classList.remove('show');back.classList.remove('show');document.body.classList.remove('menu-open');
+  checkIn=checkOut=null;view=new Date(today.getFullYear(),today.getMonth(),1);
   setTimeout(()=>{panel.hidden=true;back.hidden=true},450);lastTrigger&&lastTrigger.focus();
 }
 document.querySelectorAll('a[href="'+BOOKING_URL+'"]').forEach(a=>a.addEventListener('click',open));
