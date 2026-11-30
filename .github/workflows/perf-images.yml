@@ -12,29 +12,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Lighthouse (live, mobile, before)
-        run: |
-          mkdir -p perf
-          for p in "" rooms.html story.html; do
-            n=${p:-index}; n=${n%.html}
-            npx -y lighthouse@12 "https://puktao.github.io/Feronya/$p" --only-categories=performance \
-              --output=json --output-path=perf/before-$n.json --chrome-flags="--headless=new --no-sandbox" --quiet || true
-          done
-      - name: Download and optimize images
+      - name: Download and convert images to WebP
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq webp imagemagick >/dev/null
-          mkdir -p orig assets/img
-          for f in FERONYA1109 FERONYA4508 odalar-3 slider-1; do
-            curl -sSfL -A "Mozilla/5.0" -o orig/$f.jpg https://www.feronya.com/file/$f.jpg
-            echo "$f $(stat -c%s orig/$f.jpg) $(identify -format '%wx%h' orig/$f.jpg)" >> perf/originals.txt
-            w=$(identify -format '%w' orig/$f.jpg); lc=$(echo $f | tr A-Z a-z)
-            for t in 640 960 1440 1920; do
-              if [ $t -le $w ]; then cwebp -quiet -q 78 -resize $t 0 -metadata none orig/$f.jpg -o assets/img/$lc-$t.webp; fi
-            done
-            cwebp -quiet -q 78 -metadata none orig/$f.jpg -o assets/img/$lc-full.webp
-            convert orig/$f.jpg -resize 1920x1920\> -strip -interlace Plane -quality 80 assets/img/$lc.jpg
+          mkdir -p orig assets/img perf
+          : > perf/images.txt
+          for f in FERONYA1109 FERONYA4508 bar-1 bar-2 odalar-1 odalar-2 odalar-3 odalar-4 odalar-5 odalar-6 restaurant-1 restaurant-2 restaurant-3 slider-1 slider-3 slider-5; do
+            if curl -sSfL -A "Mozilla/5.0" -o orig/$f.jpg https://www.feronya.com/file/$f.jpg; then
+              cwebp -quiet -q 82 -m 6 -metadata none orig/$f.jpg -o assets/img/$f.webp
+              echo "$f $(identify -format '%wx%h' orig/$f.jpg) jpg=$(stat -c%s orig/$f.jpg) webp=$(stat -c%s assets/img/$f.webp)" >> perf/images.txt
+            else echo "$f MISSING" >> perf/images.txt; fi
           done
-          ls -l assets/img >> perf/originals.txt
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
