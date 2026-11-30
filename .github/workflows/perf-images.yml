@@ -1,0 +1,44 @@
+name: perf-images
+on:
+  push:
+    branches: [claude/project-thread-5i9zvx]
+    paths: [.github/workflows/perf-images.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Lighthouse (live, mobile, before)
+        run: |
+          mkdir -p perf
+          for p in "" rooms.html story.html; do
+            n=${p:-index}; n=${n%.html}
+            npx -y lighthouse@12 "https://puktao.github.io/Feronya/$p" --only-categories=performance \
+              --output=json --output-path=perf/before-$n.json --chrome-flags="--headless=new --no-sandbox" --quiet || true
+          done
+      - name: Download and optimize images
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq webp imagemagick >/dev/null
+          mkdir -p orig assets/img
+          for f in FERONYA1109 FERONYA4508 odalar-3 slider-1; do
+            curl -sSfL -A "Mozilla/5.0" -o orig/$f.jpg https://www.feronya.com/file/$f.jpg
+            echo "$f $(stat -c%s orig/$f.jpg) $(identify -format '%wx%h' orig/$f.jpg)" >> perf/originals.txt
+            w=$(identify -format '%w' orig/$f.jpg); lc=$(echo $f | tr A-Z a-z)
+            for t in 640 960 1440 1920; do
+              if [ $t -le $w ]; then cwebp -quiet -q 78 -resize $t 0 -metadata none orig/$f.jpg -o assets/img/$lc-$t.webp; fi
+            done
+            cwebp -quiet -q 78 -metadata none orig/$f.jpg -o assets/img/$lc-full.webp
+            convert orig/$f.jpg -resize 1920x1920\> -strip -interlace Plane -quality 80 assets/img/$lc.jpg
+          done
+          ls -l assets/img >> perf/originals.txt
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/img perf
+          git commit -m "Add optimized hero images and Lighthouse baseline" || true
+          git push
