@@ -71,7 +71,10 @@ form.innerHTML=`
 </div>
 <div class="bq-ages" id="bqAges" hidden></div>
 <p class="bq-sec">Guest details</p>
-<label class="cf-field"><span>Full name *</span><input name="name" type="text" autocomplete="name" required></label>
+<div class="cf-two">
+<label class="cf-field"><span>Name *</span><input name="firstName" type="text" autocomplete="given-name" required></label>
+<label class="cf-field"><span>Surname *</span><input name="lastName" type="text" autocomplete="family-name" required></label>
+</div>
 <label class="cf-field"><span>E-mail *</span><input name="email" type="email" autocomplete="email" required></label>
 <p class="bq-hint">We will send your booking confirmation to this address.</p>
 <div class="cf-two">
@@ -131,21 +134,22 @@ f.addEventListener('submit',async e=>{e.preventDefault();err.hidden=true;
   const v=n=>(f[n].value||'').trim();
   if(!v('roomType'))return fail('Please choose a room type.',f.roomType);
   const childAges=[];for(const s of ages.querySelectorAll('select')){if(s.value==='')return fail('Please enter the age of each child.',s);childAges.push(+s.value)}
-  if(!v('name'))return fail('Please enter your full name.',f.name);
+  if(!v('firstName'))return fail('Please enter your name.',f.firstName);
+  if(!v('lastName'))return fail('Please enter your surname.',f.lastName);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')))return fail('Please enter a valid e-mail address.',f.email);
   if(v('phone').replace(/\D/g,'').length<7)return fail('Please enter a valid phone number.',f.phone);
   if(!v('country'))return fail('Please choose your country or region.',f.country);
   if(!f.consent.checked)return fail('Please confirm that you have read the KVKK Disclosure Text.',f.consent);
   const nights=Math.round((dOut-dIn)/864e5);
   const data={checkIn:iso(dIn),checkOut:iso(dOut),nights,roomType:v('roomType'),rooms:+v('rooms'),adults:+v('adults'),children:childAges.length,childAges,
-    name:v('name'),email:v('email'),phone:v('phone'),country:v('country'),kvkkConsent:true};
+    firstName:v('firstName'),lastName:v('lastName'),email:v('email'),phone:v('phone'),country:v('country'),kvkkConsent:true};
   const lines=['BOOKING REQUEST','',
     'Check-in: '+pretty(dIn)+' ('+data.checkIn+')','Check-out: '+pretty(dOut)+' ('+data.checkOut+')','Nights: '+nights,
     'Room type: '+data.roomType,'Rooms: '+data.rooms,'Adults: '+data.adults,
     'Children: '+data.children+(data.children?' (ages: '+childAges.join(', ')+')':''),'',
-    'Name: '+data.name,'E-mail: '+data.email,'Phone: '+data.phone,'Country / region: '+data.country,'',
+    'Name: '+data.firstName,'Surname: '+data.lastName,'E-mail: '+data.email,'Phone: '+data.phone,'Country / region: '+data.country,'',
     'KVKK disclosure text read and consent given: yes'];
-  const subject='Booking request: '+data.checkIn+' to '+data.checkOut+' ('+data.name+')';
+  const subject='Booking request: '+data.checkIn+' to '+data.checkOut+' ('+data.firstName+' '+data.lastName+')';
   const send=$('bqSend');
   if(BOOKING_ENDPOINT){
     send.disabled=true;send.textContent='Sending…';
