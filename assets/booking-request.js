@@ -126,7 +126,12 @@ const fwd=e=>{if(form.hidden||fbody.contains(e.target))return;e.preventDefault()
 // Anything not sent is discarded: closing the panel, leaving the page or coming back
 // via the browser's Back button (bfcache) clears the form; the page's own close() clears the dates.
 function resetForm(){f.reset();renderAges();err.hidden=true;f.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));dIn=dOut=null;view('cal')}
-new MutationObserver(()=>{if(panel.hidden)resetForm()}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+// Reset both when the panel closes and when it opens again, so a reopened panel never shows old data.
+new MutationObserver(()=>resetForm()).observe(panel,{attributes:true,attributeFilter:['hidden']});
+// Also reset directly on every close action (X, backdrop, Esc), not only via the observer.
+$('bkClose').addEventListener('click',resetForm);
+document.getElementById('bkBackdrop').addEventListener('click',resetForm);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)resetForm()},true);
 function leave(){resetForm();if(!panel.hidden)$('bkClose').click()}
 window.addEventListener('pagehide',leave);
 window.addEventListener('pageshow',e=>{if(e.persisted)leave()});
